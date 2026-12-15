@@ -68,6 +68,8 @@ struct RecordArt: View {
 struct PageHeading: View {
     let page: Page
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
 
     var body: some View {
         HStack {
@@ -86,15 +88,22 @@ struct PageHeading: View {
             }
             .font(.system(size: 21, weight: .bold))
             .frame(height: 64)
-            .clipped()
+            .mask(LinearGradient(stops: [.init(color: .black, location: 0.6), .init(color: .clear, location: 1)],
+                                 startPoint: .top, endPoint: .bottom))
             .accessibilityHidden(true)
         }
         .padding(.horizontal, 26)
         .padding(.top, 10)
-        .background(
+        .background(alignment: .top) {
             LinearGradient(colors: [page.color.opacity(0.18), Color.punch.opacity(0.12), Color.mango.opacity(0.19)],
                            startPoint: .leading, endPoint: .trailing)
-        )
+                .mask(LinearGradient(stops: [.init(color: .black, location: 0.3), .init(color: .clear, location: 1)],
+                                     startPoint: .top, endPoint: .bottom))
+                .frame(height: 124)
+                .allowsHitTesting(false)
+        }
+        .opacity(shown || reduceMotion ? 1 : 0)
+        .onAppear { withAnimation(.easeOut(duration: 0.45)) { shown = true } }
     }
 }
 

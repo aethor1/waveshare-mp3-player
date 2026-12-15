@@ -54,7 +54,7 @@ struct ContentView: View {
                     sidebar
                     Divider()
                     VStack(alignment: .leading, spacing: 0) {
-                        PageHeading(page: page)
+                        PageHeading(page: page).id(page)
                         currentPage
                             .padding(.horizontal, 26)
                             .padding(.vertical, 16)

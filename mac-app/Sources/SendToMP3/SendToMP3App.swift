@@ -90,7 +90,7 @@ private enum PageSnapshots {
             view.frame = NSRect(origin: .zero, size: size)
             window.contentView = view
             window.makeKeyAndOrderFront(nil)
-            RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+            RunLoop.main.run(until: Date().addingTimeInterval(0.7))
             view.layoutSubtreeIfNeeded()
             window.displayIfNeeded()
             guard let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {

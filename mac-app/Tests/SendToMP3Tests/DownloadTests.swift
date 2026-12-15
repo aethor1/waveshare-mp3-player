@@ -20,7 +20,7 @@ final class DownloadTests: XCTestCase {
             config.httpAdditionalHeaders = ["Authorization": "Bearer \(token)"]
         }
         let latest = try await ReleaseService.latest(session: URLSession(configuration: config))
-        let release = try XCTUnwrap(latest)
+        guard let release = latest else { throw XCTSkip("This repository has no release yet") }
         let (image, manifest) = try await ReleaseService.firmware(release)
         try manifest.verify(image)
         XCTAssertEqual(manifest.version, release.version)
