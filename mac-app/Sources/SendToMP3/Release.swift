@@ -18,7 +18,7 @@ struct MP3Release: Decodable, Sendable {
     func asset(_ name: String) throws -> URL {
         guard let url = assets.first(where: { $0.name == name })?.browser_download_url,
               url.scheme == "https", url.host == "github.com",
-              url.path == "/aethor1/electronics-projects/releases/download/\(tag_name)/\(name)" else {
+              url.path == "/aethor1/waveshare-mp3-player/releases/download/\(tag_name)/\(name)" else {
             throw PlayerError.invalid("This update is missing \(name). Please tell the owner.")
         }
         return url
@@ -31,7 +31,7 @@ enum ReleaseService {
     }
 
     static func latest(session: URLSession = .shared) async throws -> MP3Release? {
-        var next: URL? = URL(string: "https://api.github.com/repos/aethor1/electronics-projects/releases?per_page=100")
+        var next: URL? = URL(string: "https://api.github.com/repos/aethor1/waveshare-mp3-player/releases?per_page=100")
         var latest: MP3Release?
         while let page = next {
             var request = URLRequest(url: page, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)

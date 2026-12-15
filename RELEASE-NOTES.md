@@ -4,13 +4,15 @@
 | --- | --- |
 | **Install the Mac app** | **`MP3-Player.dmg`** |
 | **Get the player's firmware** | **`firmware.bin`**: this is the actual firmware, version {version} |
-| Nothing here | `firmware.txt`, `MP3-Player.zip` and `Send-to-MP3-Player.zip` are for the app's own updater. Leave them alone. |
+| Nothing here | `firmware.txt` and `MP3-Player.zip` are for the app's own updater. Leave them alone. |
 
 ## Install the Mac app (macOS 13 or newer)
 
 1. Open `MP3-Player.dmg` and drag **MP3 Player** onto **Applications**.
 2. Open it from Applications. The first time, macOS blocks it because it isn't from the App Store.
 3. Go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
+
+Still have the old **Send to MP3 Player** app (1.0.0)? It can't find this update by itself. Install this one, then delete the old app.
 
 ## Update the player
 

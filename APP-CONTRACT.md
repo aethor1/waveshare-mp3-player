@@ -84,7 +84,8 @@ sha256=<64 lowercase hex digits>
 ## Releases
 
 A GitHub release tagged `mp3-v<version>` holds `firmware.bin`, `firmware.txt` (same format as `update.txt`) and
-`MP3-Player.zip` (the Mac app, for its updater). `MP3-Player.dmg` is the same app for people to download. Keep `Send-to-MP3-Player.zip` with the legacy bundle folder name for the 1.0.0 updater.
+`MP3-Player.zip` (the Mac app, for its updater). `MP3-Player.dmg` is the same app for people to download.
+Releases live in [aethor1/waveshare-mp3-player](https://github.com/aethor1/waveshare-mp3-player/releases). The 1.0.0 Mac app only checks the old `electronics-projects` repo.
 App and firmware share one version number.
 
 ## File rules

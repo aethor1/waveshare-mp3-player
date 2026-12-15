@@ -69,7 +69,7 @@ jobs:
           MP3_VERSION: ${{ steps.version.outputs.version }}
         run: |
           mkdir release
-          cp mac-app/build/{MP3-Player.dmg,MP3-Player.zip,Send-to-MP3-Player.zip} release/
+          cp mac-app/build/{MP3-Player.dmg,MP3-Player.zip} release/
           cp ".pio/build/$PLATFORMIO_ENV/firmware.bin" release/
           python - <<'PY'
           import hashlib
@@ -112,5 +112,4 @@ jobs:
             "release/MP3-Player.dmg#MP3-Player.dmg (Mac app, start here)" \
             "release/firmware.bin#firmware.bin (the player firmware)" \
             "release/firmware.txt#firmware.txt (used by the app updater)" \
-            "release/MP3-Player.zip#MP3-Player.zip (used by the app updater)" \
-            "release/Send-to-MP3-Player.zip#Send-to-MP3-Player.zip (used by the 1.0.0 app updater)"
+            "release/MP3-Player.zip#MP3-Player.zip (used by the app updater)"

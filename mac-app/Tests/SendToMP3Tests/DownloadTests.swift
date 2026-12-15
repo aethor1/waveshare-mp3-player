@@ -5,7 +5,7 @@ import XCTest
 
 final class DownloadTests: XCTestCase {
     func testRejectsMismatchedReleaseAssets() throws {
-        let prefix = "https://github.com/aethor1/electronics-projects/releases/download/"
+        let prefix = "https://github.com/aethor1/waveshare-mp3-player/releases/download/"
         for path in ["mp3-v1.0.1/firmware.bin", "mp3-v1.0.0/other.bin"] {
             let asset = MP3Release.Asset(name: "firmware.bin", browser_download_url: try XCTUnwrap(URL(string: prefix + path)))
             let release = MP3Release(tag_name: "mp3-v1.0.0", draft: false, prerelease: false, assets: [asset])
