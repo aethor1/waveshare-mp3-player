@@ -203,7 +203,7 @@ static void loadVolume() {
     setVolumeLevel(level); volumeDirty=false;
 }
 static player::PlayOrder order;
-static bool shuffleOn, playingQueued;
+static bool shuffleOn, playingQueued, surprisePlaying;
 struct Playlist { String name; std::vector<uint16_t> songs; };
 static std::vector<Playlist> playlists;
 static int playingPlaylist=-1, openPlaylist=-1;
@@ -240,12 +240,17 @@ static void orderAround(int track) {
 }
 static void startTrack(int track,uint32_t positionMs=0,bool paused=false) {
     if(booting || track<0 || track>=int(tracks.size())) return;
-    selectedTrack=track; startedPaused=paused;
+    selectedTrack=track; startedPaused=paused; surprisePlaying=false;
     if(!playPath(tracks[track].path,tracks[track].sd,positionMs,paused) && uiReady) ui::setMessage("Cannot queue this song.");
     if(uiReady) populateBrowser();
 }
 static void stepTrack(int direction,bool paused=false) {
     if(booting || tracks.empty()) return;
+    // 1 in kSurpriseOdds forward steps plays the hidden song; the order stays put, so the next step resumes normally.
+    if(direction>0 && !surprisePlaying && esp_random()%player::kSurpriseOdds==0 && SD_MMC.exists(player::kSurpriseSong)
+       && playPath(player::kSurpriseSong,true,0,paused)) {
+        surprisePlaying=true; return;
+    }
     if(direction>0 && !queued.empty()) {
         const int track=queued.front(); queued.erase(queued.begin());
         playingQueued=true; startTrack(track,0,paused); return;
@@ -255,7 +260,11 @@ static void stepTrack(int direction,bool paused=false) {
     playingQueued=false;
     startTrack(sourceTrack(returning ? order.position() : order.step(direction)),0,paused);
 }
-static void userStep(int direction) { failStreak=0; stepTrack(direction); }
+static bool surpriseLocked() {
+    if(surprisePlaying && uiReady) ui::setMessage("This song can't be skipped.");
+    return surprisePlaying;
+}
+static void userStep(int direction) { if(surpriseLocked()) return; failStreak=0; stepTrack(direction); }
 static void toggleShuffle() {
     shuffleOn=!shuffleOn; lastActivity=idleSince=millis();
     prefs.putBool("shuffle",shuffleOn);
@@ -264,6 +273,7 @@ static void toggleShuffle() {
 }
 static void seekTo(uint32_t ms) {
     lastActivity=idleSince=millis();
+    if(surpriseLocked()) return;
     if(!audioReady || booting || transfer!=Transfer::None) return;
     AudioCommand c={}; c.action=SEEK; c.positionMs=ms;
     if(!audioSend(c)) ui::setMessage("Busy; try again.");
@@ -365,7 +375,7 @@ static void openItem(size_t index) {
         return;
     }
     const int track=rowTrack(index);
-    if(track<0) return;
+    if(track<0 || surpriseLocked()) return;
     if(segment==ui::kQueue) { queued.erase(queued.begin()+index); playingQueued=true; }
     else setSource(segment==ui::kPlaylists ? openPlaylist : -1,index);
     startTrack(track);
@@ -387,7 +397,7 @@ static bool releaseAudio() {
     return snapshot().releases!=before;
 }
 static void deleteTrack(size_t track) {
-    if(track>=tracks.size() || !tracks[track].sd) return;
+    if(track>=tracks.size() || !tracks[track].sd || surpriseLocked()) return;
     const bool current=int(track)==selectedTrack;
     const AudioState state=snapshot();
     const bool paused=!state.running || state.paused;
