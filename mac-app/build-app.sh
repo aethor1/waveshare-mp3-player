@@ -24,6 +24,7 @@ for screen in play add usb; do
     test -s "$app/Contents/Resources/Connect/$screen.png"
 done
 test -s "$app/Contents/Resources/Artists/Credits.txt"
+test -s "$app/Contents/Resources/AppIcon.icns"
 cp Info.plist "$app/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString $version" "$app/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $version" "$app/Contents/Info.plist"

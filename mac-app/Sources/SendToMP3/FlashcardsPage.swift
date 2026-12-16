@@ -11,7 +11,7 @@ struct FlashcardsPage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            if let decks = model.data?.flashcardDecks {
+            if let decks = model.data == nil ? [] : model.data?.flashcardDecks {
                 HStack {
                     Menu("New Deck") {
                         Button("Blank Deck…", action: newDeck)

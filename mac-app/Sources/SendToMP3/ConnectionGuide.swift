@@ -38,16 +38,21 @@ struct ConnectionGuide: View {
             if let image = NSImage(contentsOf: Artwork.folder.appendingPathComponent("Connect/\(file).png")) {
                 Image(nsImage: image)
                     .resizable()
-                    .frame(width: 204, height: 272)
+                    .aspectRatio(204.0 / 272.0, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                     .overlay(alignment: .topLeading) {
                         if let target {
-                            RoundedRectangle(cornerRadius: 9)
-                                .strokeBorder(Color.yellow, lineWidth: 2.5)
-                                .frame(width: target.width * 0.85, height: target.height * 0.85)
-                                .offset(x: target.minX * 0.85, y: target.minY * 0.85)
+                            // Targets are in 240-wide screenshot points; scale them with the shrinking image.
+                            GeometryReader { geo in
+                                let scale = geo.size.width / 240
+                                RoundedRectangle(cornerRadius: 9)
+                                    .strokeBorder(Color.yellow, lineWidth: 2.5)
+                                    .frame(width: target.width * scale, height: target.height * scale)
+                                    .offset(x: target.minX * scale, y: target.minY * scale)
+                            }
                         }
                     }
+                    .frame(maxWidth: 204)
                     .shadow(color: color.opacity(0.24), radius: 12, y: 6)
                     .accessibilityHidden(true)
                     .padding(.bottom, 10)
@@ -64,7 +69,8 @@ struct ConnectionGuide: View {
             Text(hint).foregroundStyle(.secondary)
         }
         .multilineTextAlignment(.center)
-        .frame(width: 240)
+        .frame(maxWidth: 240)
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
     }
 }

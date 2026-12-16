@@ -99,6 +99,9 @@ constexpr char kSettingsFile[] = "/Player/settings.txt";
 constexpr char kInfoFile[] = "/Player/info.txt";
 constexpr char kUpdateFile[] = "/Player/update.txt";
 constexpr char kUpdateImage[] = "/Player/update.bin";
+// Easter egg: lives outside /Music so it never shows in the song list.
+constexpr char kSurpriseSong[] = "/Player/surprise.mp3";
+constexpr uint32_t kSurpriseOdds = 6767;
 constexpr uint32_t kMaxFirmwareBytes = 0x300000;
 constexpr unsigned kMaxSettingsBytes = 2000;
 constexpr uint32_t kUpdateConfirmMs = 10000;

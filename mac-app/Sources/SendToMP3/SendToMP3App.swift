@@ -83,7 +83,7 @@ private enum PageSnapshots {
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: size),
                               styleMask: [.borderless], backing: .buffered, defer: false)
         let model = PlayerModel(previewCard: player)
-        func capture(_ model: PlayerModel, _ page: Page, _ slug: String) throws {
+        func capture(_ model: PlayerModel, _ page: Page, _ slug: String, _ size: NSSize = size) throws {
             let view = NSHostingView(rootView: ContentView(model: model, page: page)
                 .frame(width: size.width, height: size.height)
                 .background(Color(nsColor: .windowBackgroundColor)))
@@ -102,7 +102,11 @@ private enum PageSnapshots {
             }
             try png.write(to: output.appendingPathComponent(slug + ".png"))
         }
-        try capture(PlayerModel(previewDisconnected: true), .playlists, "connect")
+        try capture(PlayerModel(previewDisconnected: true), .player, "connect")
+        try capture(PlayerModel(previewDisconnected: true), .player, "connect-small", NSSize(width: 900, height: 610))
+        try capture(PlayerModel(previewDisconnected: true), .playlists, "playlists-no-player")
+        try capture(PlayerModel(previewDisconnected: true), .songs, "songs-no-player")
+        try capture(PlayerModel(previewDisconnected: true), .flashcards, "flashcards-no-player")
         try capture(PlayerModel(previewDisconnected: true), .youtube, "youtube-no-player")
         for page in Page.allCases {
             try capture(model, page, page.rawValue.lowercased().replacingOccurrences(of: " ", with: "-"))
@@ -121,7 +125,10 @@ private enum PageSnapshots {
         model.converter.stage = .idle
         app.appearance = NSAppearance(named: .darkAqua)
         model.selectedPlaylist = nil
-        try capture(PlayerModel(previewDisconnected: true), .playlists, "connect-dark")
+        try capture(PlayerModel(previewDisconnected: true), .player, "connect-dark")
+        try capture(PlayerModel(previewDisconnected: true), .playlists, "playlists-no-player-dark")
+        try capture(PlayerModel(previewDisconnected: true), .songs, "songs-no-player-dark")
+        try capture(PlayerModel(previewDisconnected: true), .flashcards, "flashcards-no-player-dark")
         try capture(PlayerModel(previewDisconnected: true), .youtube, "youtube-no-player-dark")
         for page in Page.allCases {
             try capture(model, page, page.rawValue.lowercased().replacingOccurrences(of: " ", with: "-") + "-dark")

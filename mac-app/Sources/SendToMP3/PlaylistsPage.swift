@@ -31,6 +31,10 @@ struct PlaylistsPage: View {
                 }
             } else if let data = model.data {
                 gallery(data)
+            } else {
+                Text("Connect your player to see its playlists.")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .alert("Couldn’t save the cover", isPresented: Binding(
@@ -277,11 +281,12 @@ struct PlaylistsPage: View {
             $0.isFileURL && $0.pathExtension.lowercased() == "mp3" && !$0.lastPathComponent.hasPrefix("._")
         }
         guard model.canEdit, !files.isEmpty, let maxSongs = model.data?.info.maxSongs else { return false }
+        let copyProgress = model.copyProgress
         model.edit("Import songs into playlist") { card in
             guard files.count <= maxSongs - list.songs.count else {
                 throw PlayerError.limit("This playlist can hold up to \(maxSongs) songs.")
             }
-            let imported = try card.importSongs(files)
+            let imported = try card.importSongs(files, progress: copyProgress)
             try card.savePlaylist(list, paths: list.songs + imported.map(\.path))
             return ("Songs copied and playlist saved.", list.id)
         }
