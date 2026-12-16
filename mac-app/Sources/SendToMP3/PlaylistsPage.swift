@@ -31,6 +31,10 @@ struct PlaylistsPage: View {
                 }
             } else if let data = model.data {
                 gallery(data)
+            } else {
+                Text("Connect your player to see its playlists.")
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
         .alert("Couldn’t save the cover", isPresented: Binding(

@@ -13,7 +13,6 @@ enum Page: String, CaseIterable, Identifiable {
     case updates = "Updates"
 
     var id: Self { self }
-    var needsPlayer: Bool { self != .youtube && self != .updates }
     var icon: String {
         switch self {
         case .playlists: return "music.note.list"
@@ -36,31 +35,16 @@ struct ContentView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if model.card == nil && page.needsPlayer {
-                ConnectionGuide { page = .youtube }
-            } else if model.data == nil && page.needsPlayer {
-                VStack(spacing: 14) {
-                    Label("Couldn’t read the player", systemImage: "externaldrive.badge.exclamationmark")
-                        .font(.title2.bold())
-                    HStack {
-                        Button("Eject") { model.eject() }
-                        Button("Try Again") { model.reload() }.buttonStyle(.borderedProminent)
-                    }
-                    .disabled(model.busy != nil)
+            HStack(spacing: 0) {
+                sidebar
+                Divider()
+                VStack(alignment: .leading, spacing: 0) {
+                    PageHeading(page: page).id(page)
+                    currentPage
+                        .padding(.horizontal, 26)
+                        .padding(.vertical, 16)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                HStack(spacing: 0) {
-                    sidebar
-                    Divider()
-                    VStack(alignment: .leading, spacing: 0) {
-                        PageHeading(page: page).id(page)
-                        currentPage
-                            .padding(.horizontal, 26)
-                            .padding(.vertical, 16)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
             if model.busy != nil || model.problem != nil || model.status != nil {
                 Divider()
@@ -73,9 +57,6 @@ struct ContentView: View {
         .tint(scheme == .dark ? Color(red: 0.76, green: 0.65, blue: 1) : .grape)
         .onAppear { model.refreshConnection() }
         .onReceive(timer) { _ in model.refreshConnection() }
-        .onChange(of: model.card) { card in
-            if card == nil && page.needsPlayer { page = .playlists }
-        }
         .onChange(of: page) { newPage in
             if newPage == .updates && !model.checkedUpdates { model.checkUpdates() }
         }
@@ -139,7 +120,7 @@ struct ContentView: View {
                         .font(.callout).foregroundStyle(.secondary)
                 }
                 if model.card == nil {
-                    Button("How to Connect") { page = .playlists }
+                    Button("How to Connect") { page = .player }
                 } else {
                     HStack {
                         Button { model.eject() } label: {
@@ -171,6 +152,19 @@ struct ContentView: View {
             if let data = model.data {
                 PlayerPage(model: model, data: data)
                     .id((model.card?.root.path ?? "") + "\n" + data.settings.text())
+            } else if model.card == nil {
+                ConnectionGuide { page = .youtube }
+            } else {
+                VStack(spacing: 14) {
+                    Label("Couldn’t read the player", systemImage: "externaldrive.badge.exclamationmark")
+                        .font(.title2.bold())
+                    HStack {
+                        Button("Eject") { model.eject() }
+                        Button("Try Again") { model.reload() }.buttonStyle(.borderedProminent)
+                    }
+                    .disabled(model.busy != nil)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         case .updates: UpdatesPage(model: model, converter: model.converter)
         }
