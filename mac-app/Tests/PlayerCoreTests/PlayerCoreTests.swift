@@ -28,7 +28,9 @@ final class PlayerCoreTests: XCTestCase {
         try Data().write(to: music.appendingPathComponent("._Ignore.mp3"))
         let source = card.root.appendingPathComponent("Beyoncé - Single.mp3")
         try Data([0xFF, 0xFB, 0x90]).write(to: source)
-        let imported = try card.importSongs([source, source])
+        var steps: [String] = []
+        let imported = try card.importSongs([source, source]) { steps.append("\($0)/\($1)") }
+        XCTAssertEqual(steps, ["1/2", "2/2"])
         XCTAssertEqual(try card.snapshot().songs.count, 212)
         XCTAssertEqual(imported.map(\.title), ["Single", "Single (2)"])
         XCTAssertEqual(imported.first?.artist, "Beyoncé")

@@ -173,7 +173,12 @@ struct ContentView: View {
     @ViewBuilder private var feedback: some View {
         if let busy = model.busy {
             HStack(spacing: 10) {
-                ProgressView().controlSize(.small)
+                if let progress = model.progress {
+                    ProgressView(value: progress).frame(width: 160)
+                        .accessibilityLabel(busy)
+                } else {
+                    ProgressView().controlSize(.small)
+                }
                 Text(busy + "…")
                 if model.card != nil { Text("Keep the player plugged in.").foregroundStyle(.secondary) }
             }

@@ -183,7 +183,8 @@ public struct PlayerCard: Equatable, Sendable {
         }
     }
 
-    public func importSongs(_ files: [URL]) throws -> [CardSong] {
+    /// `progress` gets (songs copied, songs to copy) after each song.
+    public func importSongs(_ files: [URL], progress: (Int, Int) -> Void = { _, _ in }) throws -> [CardSong] {
         let valid = files.filter { $0.pathExtension.lowercased() == "mp3" && !$0.lastPathComponent.hasPrefix("._") }
         guard !valid.isEmpty else { throw PlayerError.invalid("Choose one or more MP3 files.") }
         let state = try snapshot()
@@ -209,6 +210,7 @@ public struct PlayerCard: Equatable, Sendable {
             }
             try copy(file, to: artist.appendingPathComponent(filename), replacing: false)
             imported.append(CardSong(artist: artist.lastPathComponent, filename: filename))
+            progress(imported.count, valid.count)
         }
         return imported
     }

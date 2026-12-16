@@ -14,6 +14,8 @@ final class PlayerModel: ObservableObject {
     @Published private(set) var card: PlayerCard?
     @Published private(set) var data: CardSnapshot?
     @Published private(set) var busy: String?
+    /// Fraction done for the current busy task, when it can tell.
+    @Published private(set) var progress: Double?
     @Published private(set) var status: String?
     @Published private(set) var problem: Problem?
     @Published private(set) var release: MP3Release?
@@ -108,7 +110,7 @@ final class PlayerModel: ObservableObject {
 
     func importFiles(_ urls: [URL]) {
         edit("Copy songs") { card in
-            let count = try card.importSongs(urls).count
+            let count = try card.importSongs(urls, progress: self.copyProgress).count
             return ("Copied \(count) \(count == 1 ? "song" : "songs").", nil)
         }
     }
@@ -229,8 +231,14 @@ final class PlayerModel: ObservableObject {
         NSPasteboard.general.setString("Player firmware \(version)\nLast update: \(result)", forType: .string)
     }
 
+    /// Song-copy callback; runs off the main thread.
+    nonisolated func copyProgress(_ done: Int, _ total: Int) {
+        Task { @MainActor in if self.busy != nil { self.progress = Double(done) / Double(total) } }
+    }
+
     private func begin(_ label: String) {
         busy = label
+        progress = nil
         problem = nil
         status = nil
     }
